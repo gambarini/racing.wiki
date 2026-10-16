@@ -101,6 +101,13 @@ All assists are optional, visible in the HUD when active, and implemented as **f
 ## M1 reference car (starting values)
 Mass 1200 kg, wheelbase 2.5 m, track 1.5 m, CoM 0.45 m high and 50-55 % from front, wheel radius 0.32 m, wheel inertia 1.2 kg m^2, spring ~30 kN/m, travel 0.20 m, damper bump ~2.0 / rebound ~3.0 kNs/m. Reference tire: mu_peak 1.1, mu_slide 0.9, peak slip kappa 0.10 / alpha 8 deg. Steering filter default: full lock scaled to 0.35 at 150 km/h. These are test baselines (issues #8-#13), not final tuning.
 
+## M1 reference powertrain and controls (design gate for #11, #82, #81, #83)
+- Engine: torque rpm->Nm 1000->120, 2000->200, 3500->250, 4500->260, 6000->235, 7000->190; idle 1000, limiter 7200, inertia 0.15 kg m^2, closed-throttle torque -(20 + 0.006 rpm) Nm.
+- Gears 3.60 / 2.20 / 1.55 / 1.20 / 1.00 / 0.82, reverse 3.50, final 4.10, shift time 0.25 s. Auto shift: up at lerp(3500, 6500, throttle) rpm, down at lerp(1800, 3000, throttle), min 0.5 s between shifts. Clutch capacity 450 Nm.
+- Rear diff options: open, locked, LSD (preload 100 Nm, power lock ratio 0.4).
+- Steering: max inner-wheel lock 34 deg, Ackermann factor 1.0 (outer 25.6 deg on the reference car). Brake torque at full pedal: 1600 Nm per front wheel, 1000 Nm per rear wheel.
+- Validation targets: 0-100 km/h = 6.5 s +/-10 % (5.85..7.15 s); reference RWD car is a **mild understeerer** on tarmac, 1..4 deg/g; handbrake turn rotates >= 90 deg in 3 s on gravel and at most 0.6x that on tarmac with the same inputs. Lift-off oversteer is judged in the M1 playtest until it can be scripted.
+
 ## Open questions
 - Jolt vs Godot Physics as backend → see [[ADR 001 Engine Choice]].
 - Use a GDExtension (C++/Rust) for the tire/wheel solver if GDScript/C# is too slow for 12 cars at 240 Hz?

@@ -21,7 +21,7 @@ Numbers are initial targets; revisit after M1 profiling.
 | Rendering CPU | 6.0 ms |
 | Headroom | 3.6 ms |
 
-→ **Per car per physics tick ≈ 0.1 ms** at 12 cars / 240 Hz-in-60-FPS (4 ticks/frame). This is the number that decides GDScript vs C# vs GDExtension.
+→ **Per car per physics tick: 0.125 ms at 120 Hz (2 ticks/frame), 0.0625 ms at 240 Hz (4 ticks/frame)** for 12 cars in the 3.0 ms vehicle budget (corrected from the earlier "about 0.1 ms"; #17 uses 0.10 ms at 120 Hz as its pass line). This is the number that decides GDScript vs C# vs GDExtension.
 
 ## Memory / content
 - Track scene: < 1.5 GB VRAM at high settings.

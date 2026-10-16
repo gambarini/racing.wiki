@@ -35,6 +35,9 @@ Each surface defines: tire audio loop set, impact sounds, particle effect (dust/
 ## Data format
 Surfaces are Godot `Resource` files (`SurfaceDefinition.tres`) holding physics params + references to VFX/SFX. Designers edit them in the inspector; physics reads them at runtime.
 
+## M1 data convention (design gate for #12)
+`SurfaceDefinition` stores **multipliers relative to dry tarmac**, applied to the car's reference tire: mu_peak x `peak_mu_scale`, mu_slide x `slide_mu_scale`, kappa/alpha peak x `peak_slip_scale`. Tarmac is 1/1/1, gravel 0.65/0.75/2.0, mud 0.45/0.50/2.5 (slide scale = table sliding mu / 0.80). Rolling resistance Crr (F = Crr Fz): tarmac 0.012, gravel 0.035, mud 0.08. Deformation drag (F = k Fz v^2): gravel 0.00004, mud 0.0002. A wheel reads the id from collider metadata `surface_id`, then group `surface_<id>`, else tarmac. Blending is #19.
+
 ## Open questions
 - Should mud cause tires to clog (grip reduced until wheels spin it off)? Fun but complex — candidate for M5.
 - Dynamic weather in v1?
