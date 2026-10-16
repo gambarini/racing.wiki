@@ -4,6 +4,7 @@
 - **Engine:** Godot 4.x (pin exact version in `project.godot` and README) — see [[ADR 001 Engine Choice]].
 - **Physics backend:** Jolt (to verify: built-in vs addon status in the pinned Godot version).
 - **Language:** GDScript for gameplay/UI; vehicle hot loop in **C#** or **GDExtension (C++/Rust)** if profiling demands — decision at end of M1.
+- **Content tools:** Blender for models/animation → glTF `.glb` (see [[Art Pipeline Blender]]).
 - **Version control:** Git + Git LFS for binary assets (meshes, textures, audio).
 - **CI:** GitHub Actions — headless Godot import + unit tests + export builds.
 
@@ -22,6 +23,7 @@
   /ui
   /debug            telemetry overlay, recorders
   /tests            GUT/gdUnit tests
+/art-source         Blender .blend source files (Git LFS), exported to .glb inside /project
 /tools              offline scripts (telemetry analysis, line solver)
 /docs               short in-repo docs; design lives in the Wiki
 ```

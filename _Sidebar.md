@@ -16,6 +16,7 @@
 - [[Camera]]
 - [[Audio Design]]
 - [[Art Direction]]
+- [[Art Pipeline Blender]]
 - [[UI and HUD]]
 
 **Technical**

@@ -26,6 +26,7 @@
 - [[Camera]]
 - [[Audio Design]]
 - [[Art Direction]]
+- [[Art Pipeline Blender]] — Blender → Godot conventions
 - [[UI and HUD]]
 
 ## Technical

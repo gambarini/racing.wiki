@@ -28,6 +28,7 @@ This page is the GDD's spine. Each section summarises intent and links to the de
 
 ## 6. Presentation
 - [[Art Direction]] — stylised-realistic, readable, weathered.
+- [[Art Pipeline Blender]] — models and animation authored in Blender, exported as `.glb`.
 - [[Audio Design]] — engine sound model, surface audio, co-competitor audio.
 - [[UI and HUD]] — minimal HUD, fast menus.
 

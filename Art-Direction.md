@@ -1,5 +1,7 @@
 # Art Direction
 
+**Tools:** models and animation in Blender — conventions in [[Art Pipeline Blender]].
+
 ## Direction
 **Stylised-realistic, weathered and readable.** Realistic proportions, materials and lighting, but simplified detail and slightly boosted colour/contrast so surfaces read instantly at speed. Achievable by a small team in Godot 4 (Forward+ renderer).
 
