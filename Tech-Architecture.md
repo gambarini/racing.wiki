@@ -2,7 +2,7 @@
 
 ## Stack
 - **Engine:** Godot 4.x (pin exact version in `project.godot` and README) — see [[ADR 001 Engine Choice]].
-- **Physics backend:** Jolt (to verify: built-in vs addon status in the pinned Godot version).
+- **Physics backend:** Jolt, **verified**: built into Godot 4.6.2 (since 4.4), enabled in `project.godot`; see [[ADR 001 Engine Choice]] follow-ups for limitations.
 - **Language:** GDScript for gameplay/UI; vehicle hot loop in **C#** or **GDExtension (C++/Rust)** if profiling demands — decision at end of M1.
 - **Content tools:** Blender for models/animation → glTF `.glb` (see [[Art Pipeline Blender]]).
 - **Version control:** Git + Git LFS for binary assets (meshes, textures, audio).

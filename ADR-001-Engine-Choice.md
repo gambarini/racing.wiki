@@ -23,5 +23,14 @@ Use **Godot 4** with a **custom raycast/shapecast vehicle model** on top of the 
 - ➕ Full control of the sim; vehicle code is ours and portable.
 
 ## Follow-ups
-- Pin Godot version; verify Jolt integration status for that version.
+- ~~Pin Godot version; verify Jolt integration status for that version.~~ **Done (#1, #2, 2026-10-16):**
+  - Pinned: **Godot 4.6.2.stable.official.71f334935** (matches `config/godot_version` and README).
+  - Jolt is **built into the engine** (not an addon) since 4.4; the old extension is in maintenance mode. Source: [Using Jolt Physics](https://docs.godotengine.org/en/4.6/tutorials/physics/using_jolt_physics.html). `project.godot` sets `physics/3d/physics_engine="Jolt Physics"`; verified by `project/tests/jolt_smoke_check.gd` (setting prints Jolt; box dropped on a static floor rests; `intersect_ray` hits).
+  - Jolt limitations relevant to a raycast/shapecast vehicle:
+    - **Penetration slop:** default `physics/jolt_physics_3d/simulation/penetration_slop` = 0.02 m, so resting rigid bodies sit ~2 cm into the surface (measured -0.0200 m; -0.0050 m with slop 0.005). Irrelevant to ray suspension, relevant to chassis-vs-ground contact tuning. Not changed (tuning out of scope).
+    - `RayCast` `face_index` is -1 unless "Enable Ray Cast Face Index" is set (+~25% `ConcavePolygonShape3D` memory). Use collider/surface metadata, not face index, for surface lookup.
+    - Shape queries can return odd normals due to collision margins; prefer rays for wheels, validate shapecast normals if used.
+    - Contact impulses are estimated; Baumgarte stabilisation differs (penetration may resolve slower); kinematic-frozen bodies don't report contacts by default.
+    - Some joint soft-limit properties unsupported; "Run On Separate Thread" is experimental.
+    - Cross-platform determinism is not documented as guaranteed.
 - End of M1: decide C# vs GDExtension for the vehicle hot loop based on profiling (12 cars @ target tick).
