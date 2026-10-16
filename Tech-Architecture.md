@@ -42,6 +42,12 @@
 | `Telemetry` | Records channels per tick to ring buffer / CSV |
 | `ReplaySystem` | Input + snapshot recording for replays/ghosts |
 
+## Coordinate and axis conventions (decision, #88)
+- **Simulation / world forward = -Z** (Godot native: `Camera3D`, `look_at`, `basis.z` = backward). Up = +Y, right = +X, so the driver's left is -X. Everything in `project/vehicle`, camera, AI, track splines and telemetry uses this: `Vehicle` heading = `-global_transform.basis.z`; positive longitudinal speed = motion along -Z.
+- **Authored model nose = +Z** in the .glb (glTF/Godot model-front convention; see Art-Pipeline-Blender, nose -Y in Blender). We deliberately do **not** fight the exporter.
+- **Single adapter:** `VehicleVisual` owns a `model_root` rotated 180 deg about Y. It is the only place that knows about the flip; all wheel/rig maths in it is in the model frame (nose +Z) and must be commented as such. No other node may carry a compensating 180 deg rotation.
+- **Rule for new code:** any node whose forward matters (cars, camera rigs, spawn points, grid slots, checkpoints) documents its forward as -Z. Non-car props with a front (e.g. signs, barriers) follow the same glb rule and are placed with `look_at`, which already means -Z forward.
+
 ## Principles
 - **Data-driven:** cars, surfaces, tracks, AI personalities are Resources. No car-specific code.
 - **Sim separated from presentation:** vehicle sim doesn't know about meshes, audio or particles; presentation reads sim state via signals/properties.

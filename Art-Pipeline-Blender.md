@@ -16,6 +16,7 @@ All models and animations are authored in **Blender**. This page sets the conven
 - **Units:** Metric, unit scale 1.0 → 1 Blender unit = 1 m. Model cars at real size.
 - **Up axis:** Blender is Z-up; the glTF exporter converts to Godot's Y-up. Leave "+Y Up" enabled on export.
 - **Facing:** model the car with its **front facing −Y** in Blender (i.e. looking at it in Front view `Numpad 1` you see the car's nose). After export this becomes **+Z in Godot**, which is Godot's model-front convention. *Verified by the M0 pipeline test (#56): nose −Y in Blender → +Z in Godot, driver's left (+X) stays +X, Blender (x, y, z) → Godot (x, z, −y).*
+- **Why the car faces +Z in the glb but drives -Z in game:** deliberate (decision #88). Godot sim forward is -Z; the glTF/Godot model-front is +Z. `VehicleVisual` rotates the model 180 deg about Y once. Artists never pre-rotate or "fix" this in Blender. See Tech-Architecture, "Coordinate and axis conventions".
 - **Transforms:** apply rotation and scale (`Ctrl+A`) on every mesh before export. Object scale must be 1.
 - **Origins:** car root origin at ground level, centred between the axles. Each wheel's origin at its **hub centre** (it rotates around this point).
 
