@@ -8,14 +8,14 @@ All models and animations are authored in **Blender**. This page sets the conven
 | **Export glTF binary (`.glb`) into the Godot project** | ✅ **Chosen.** Godot imports it natively; CI and other machines don't need Blender installed |
 | Drop `.blend` files into the project (Godot's Blender import) | ❌ Every machine and the CI runner would need Blender installed and configured to import the project |
 
-- Source files: `art-source/<category>/<asset>.blend` (Git LFS, outside the Godot project so Godot doesn't scan them).
+- Source files: `art-source/<category>/<asset>.blend` plus its `build_<asset>.py` generator (Git LFS for the .blend, outside the Godot project so Godot doesn't scan them).
 - Exports: `project/<area>/<asset>/<asset>.glb` (Git LFS).
 - Godot-side tweaks (materials overrides, collision, LOD settings) go in the **import settings** (`.glb.import`) or an inherited scene, never by editing the `.glb`.
 
 ## Scene setup in Blender
 - **Units:** Metric, unit scale 1.0 → 1 Blender unit = 1 m. Model cars at real size.
 - **Up axis:** Blender is Z-up; the glTF exporter converts to Godot's Y-up. Leave "+Y Up" enabled on export.
-- **Facing:** model the car with its **front facing −Y** in Blender (i.e. looking at it in Front view `Numpad 1` you see the car's nose). After export this becomes **+Z in Godot**, which is Godot's model-front convention. *Verify with the M0 pipeline test.*
+- **Facing:** model the car with its **front facing −Y** in Blender (i.e. looking at it in Front view `Numpad 1` you see the car's nose). After export this becomes **+Z in Godot**, which is Godot's model-front convention. *Verified by the M0 pipeline test (#56): nose −Y in Blender → +Z in Godot, driver's left (+X) stays +X, Blender (x, y, z) → Godot (x, z, −y).*
 - **Transforms:** apply rotation and scale (`Ctrl+A`) on every mesh before export. Object scale must be 1.
 - **Origins:** car root origin at ground level, centred between the axles. Each wheel's origin at its **hub centre** (it rotates around this point).
 
@@ -40,7 +40,8 @@ Car_<name>                (empty, root, at ground centre)
 ```
 
 - Wheel order is fixed: **F**ront/**R**ear, **L**eft/**R**ight from the driver's seat.
-- Wheel radius is read from data (`VehicleDefinition`), but the mesh must match it — note the radius in the `.blend` file's custom properties.
+- Wheel radius is read from data (`VehicleDefinition`), but the mesh must match it — set a `wheel_radius` custom property (metres) on each wheel object and the `Car_<name>` root. It reaches Godot as node metadata `extras` (`node.get_meta("extras")["wheel_radius"]`), **only if the export has Custom Properties on** (`export_extras`, part of the preset).
+- Front/rear reference markers for tests and code: `marker_light_head` (front) and `marker_light_brake` (rear). `body-convcolonly` is imported by Godot as an unnamed `StaticBody3D` (the stripped name `body` clashes with the `body` mesh, so Godot auto-names it `@StaticBody3D@…`) holding a `ConvexPolygonShape3D`: find it by type, never by name. The hull mesh is not rendered.
 - Godot import name suffixes: `-col` (trimesh collision + mesh), `-convcol`, `-colonly`, `-convcolonly` (collision only). Use **convex** for cars, **trimesh `-colonly`** for static track geometry.
 
 ## Track / environment models
@@ -80,7 +81,7 @@ Godot generates mesh LODs automatically on import; hand-made LODs (`_LOD1`, `_LO
 - Materials: Export; Images: Automatic
 - Animation: ✅ when the file has actions; uncheck for static props
 
-Save this as an **Operator Preset** in Blender ("Racing glb") so every export is identical.
+Save this as an **Operator Preset** in Blender ("Racing glb") so every export is identical. The preset lives in the repo at `tools/blender/Racing_glb.py` (Blender 5.2: `export_format='GLB'`, `export_yup`, `export_apply`, `export_extras`, `export_tangents`, `export_animations=False` for static assets). Headless scripts load it through `tools/blender/racing_export.py` (`export_racing_glb(path)`); copy it to `<blender config>/scripts/presets/operator/export_scene.gltf/Racing glb.py` for GUI use. Note: Custom Properties is `export_extras` and is **off by default**; cameras/lights are off.
 
 ## Checklist before committing an asset
 - [ ] Transforms applied, scale = 1, real-world size
@@ -91,6 +92,8 @@ Save this as an **Operator Preset** in Blender ("Racing glb") so every export is
 - [ ] Exported with the "Racing glb" preset
 - [ ] Opened in Godot, looks right, faces +Z
 
+Pipeline verified end to end by the M0 test car (#56): `blender -b --python art-source/test/build_test_car.py` regenerates `art-source/test/test_car.blend` and `project/test/test_car/test_car.glb` (byte-identical on re-run); `godot --headless --path project --script res://tests/check_test_car.gd` asserts size, hub positions, +Z nose, convex hull, hidden hull and `wheel_radius`. Copy that pair as the template for new assets.
+
 ## Open questions
-- Automate exports with a Blender Python script (`tools/blender/export_all.py`) run on demand?
+- Automate exports with a Blender Python script run on demand? (Per-asset `build_<asset>.py` + shared `tools/blender/racing_export.py` exist since #56; an `export_all` runner is still open.)
 - Damage deformation: blend shapes (shape keys) vs vertex-shader deformation — decide in M5.
