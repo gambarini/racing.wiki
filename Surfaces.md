@@ -38,6 +38,8 @@ Surfaces are Godot `Resource` files (`SurfaceDefinition.tres`) holding physics p
 ## M1 data convention (design gate for #12)
 `SurfaceDefinition` stores **multipliers relative to dry tarmac**, applied to the car's reference tire: mu_peak x `peak_mu_scale`, mu_slide x `slide_mu_scale`, kappa/alpha peak x `peak_slip_scale`. Tarmac is 1/1/1, gravel 0.65/0.75/2.0, mud 0.45/0.50/2.5 (slide scale = table sliding mu / 0.80). Rolling resistance Crr (F = Crr Fz): tarmac 0.012, gravel 0.035, mud 0.08. Deformation drag (F = k Fz v^2): gravel 0.00004, mud 0.0002. A wheel reads the id from collider metadata `surface_id`, then group `surface_<id>`, else tarmac. Blending is #19.
 
+**Ruling (#12, PR #93):** values above are unchanged. Stop-distance ratios vs tarmac (20 m/s, same brake torque) are accepted at gravel 1.2..1.8x and mud 1.5..2.6x; measured 1.29x / 1.58x. Rolling resistance and deformation drag legitimately shorten low-grip stops (a low-grip surface also slows the car by itself), so the ratio is below the pure locked-wheel mu ratio (1.33 / 2.0). Coast-down 20->15 m/s: tarmac ~44 s, gravel ~11 s, mud ~4 s (reference). Body linear/angular damping is 0 on the car: all speed-dependent drag must come from explicit, documented forces (rolling resistance, deformation drag, later aero), never Godot's default damping.
+
 ## Open questions
 - Should mud cause tires to clog (grip reduced until wheels spin it off)? Fun but complex — candidate for M5.
 - Dynamic weather in v1?
