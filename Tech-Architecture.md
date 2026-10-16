@@ -6,7 +6,8 @@
 - **Language:** GDScript for gameplay/UI; vehicle hot loop in **C#** or **GDExtension (C++/Rust)** if profiling demands — decision at end of M1.
 - **Content tools:** Blender for models/animation → glTF `.glb` (see [[Art Pipeline Blender]]).
 - **Version control:** Git + Git LFS for binary assets (meshes, textures, audio).
-- **CI:** GitHub Actions — headless Godot import + unit tests + export builds.
+- **Test framework:** [GUT](https://github.com/bitwes/Gut) **v9.6.1** (pinned), in `project/addons/gut`, tests in `project/tests/test_<subject>.gd`. Run: `godot --headless --path project -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit` (see README "Running tests"). Decided in #5.
+- **CI:** GitHub Actions — headless Godot import + GUT unit tests + check scripts (#4); export builds to follow.
 
 ## Repository layout (proposed)
 ```
@@ -22,7 +23,7 @@
   /audio
   /ui
   /debug            telemetry overlay, recorders
-  /tests            GUT/gdUnit tests
+  /tests            GUT tests
 /art-source         Blender .blend source files (Git LFS), exported to .glb inside /project
 /tools              offline scripts (telemetry analysis, line solver)
 /docs               short in-repo docs; design lives in the Wiki
@@ -50,4 +51,3 @@
 
 ## Open questions
 - C# vs GDExtension for the hot loop (C# export to web/consoles has caveats; PC-first makes C# viable).
-- Test framework: GUT vs gdUnit4.
