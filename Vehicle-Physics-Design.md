@@ -1,0 +1,104 @@
+# Vehicle Physics Design
+
+The most important system in the game (Pillar 1). This page states **what the model simulates and why**; tuning workflow lives in [[Physics Tuning and Telemetry]].
+
+## Goals
+1. **Believable cause and effect:** lift-off oversteer, power oversteer on RWD, understeer on throttle in FWD, Scandinavian flick working because weight transfer is real.
+2. **Controllable on a gamepad** with assists off for skilled players.
+3. **Surface-driven:** the same input on gravel vs tarmac produces clearly different, predictable results.
+4. **Deterministic and fixed-step** so replays, ghosts, AI training and (later) multiplayer are possible.
+5. **Cheap enough** to run 12 full-fidelity cars at a high physics rate.
+
+## Non-goals (v1)
+Tire temperature/wear, aerodynamics beyond simple drag/downforce, engine thermal model, flexible chassis.
+
+## Architecture overview
+```
+Input ─► Driver filters/assists ─► Controls (steer, throttle, brake, handbrake, clutch, gear)
+                                         │
+             ┌───────────────────────────┴───────────────────────┐
+             ▼                                                   ▼
+     Powertrain (engine → clutch → gearbox → diffs)      Steering geometry (Ackermann, rack)
+             │ drive torque per wheel                            │ wheel steer angles
+             ▼                                                   ▼
+   Per-wheel: raycast/shapecast → contact point, normal, surface id
+             │
+             ▼
+   Suspension (spring + damper + anti-roll bar) ─► normal load Fz
+             │
+             ▼
+   Tire model (slip ratio, slip angle, Fz, surface params) ─► Fx, Fy (+ rolling resistance, Mz)
+             │
+             ▼
+   Apply forces at contact points to chassis rigid body (Godot physics / Jolt)
+```
+
+Runs in `_physics_process` at a **fixed tick** (target 120–240 Hz, see [[Performance Budgets]]), with sub-stepping for the wheel/tire integration if needed. Rendering interpolates.
+
+## Chassis
+- Single rigid body. Mass, centre-of-mass position (low-ish, tunable), inertia tensor set explicitly (don't rely on collision shape auto-inertia).
+- Collision shape: simplified convex hull(s) for car-to-car and car-to-world contact. Wheels are **not** physics colliders.
+
+## Wheels & suspension
+- **Contact:** shapecast (sphere or cylinder approximation) per wheel preferred over a single raycast, so wheels ride over rocks and ruts smoothly. Start with raycast in M1, upgrade if needed.
+- **Spring:** linear spring with preload, bump stop at end of travel.
+- **Damper:** separate bump/rebound coefficients, optionally fast/slow speed split.
+- **Anti-roll bars:** front and rear, force proportional to left/right compression difference.
+- **Wheel spin:** each wheel has its own angular velocity state integrated from drive torque, brake torque and tire Fx reaction. This is essential for wheelspin, lockups and a proper slip ratio.
+
+## Tire model
+Start simple and readable, then refine:
+
+1. **M1 — Brush-like / simplified Pacejka curves** using combined slip:
+   - Longitudinal slip ratio `κ = (ω·r − vx) / max(|vx|, ε)`
+   - Slip angle `α = atan2(vy, |vx|)`
+   - Normalised combined slip → peak force at a peak slip, then falloff to a sliding coefficient.
+   - Friction circle/ellipse to combine Fx and Fy.
+   - Load sensitivity: μ decreases slightly as Fz increases (makes weight transfer matter).
+2. **M2 — Surface parameters** feed into the curve (see [[Surfaces]]): peak μ, sliding μ, peak slip, falloff shape, rolling resistance, "dig-in" drag on deformable surfaces.
+3. **Low-speed handling:** slip quantities are ill-defined near 0 speed. Use a relaxation-length / spring-damper approach to avoid jitter at standstill and on starts.
+
+> Loose surfaces have a **flatter, wider** grip curve with a later peak (more slip available, softer breakaway) than tarmac — this is what makes sliding on gravel feel controllable and is a core reason the game will feel "rally".
+
+## Powertrain
+- **Engine:** torque curve (RPM → Nm) from data, engine inertia, engine braking, rev limiter, idle.
+- **Clutch:** simple slipping clutch model for starts and stalls (auto-clutch by default).
+- **Gearbox:** ratios + final drive, automatic or manual (sequential paddle) shifting, shift time.
+- **Differentials:** open, locked, limited-slip (viscous/clutch-pack approximation). AWD centre diff with torque split. Diffs are a big part of off-road feel.
+- **Layouts:** FWD, RWD, AWD from data.
+
+## Steering
+- Ackermann geometry factor, max lock, steering rack ratio.
+- Self-aligning torque derived from tire Mz (used for force feedback and steering-wheel feel).
+
+## Aerodynamics
+- Drag `Fd = ½ ρ Cd A v²`, simple downforce coefficient; enough for top speeds to be correct.
+
+## Assists
+All assists are optional, visible in the HUD when active, and implemented as **filters on driver input**, never as extra forces on the car (except stability assist, see below).
+| Assist | Implementation |
+|---|---|
+| Steering filter (gamepad) | Speed-sensitive steering rate and range; counter-steer help that limits steer angle to useful slip angles |
+| ABS | Modulates brake torque to keep slip ratio near peak |
+| Traction control | Reduces throttle when driven-wheel slip exceeds target |
+| Stability assist | Light yaw-damping brake intervention; off by default above "Normal" difficulty |
+| Auto gearbox / auto clutch | On by default |
+
+## Damage (v1)
+- Cosmetic deformation and parts falling off (later), plus optional light mechanical effects (steering alignment pull, reduced power) — see Open questions.
+
+## Determinism
+- Fixed timestep, no frame-rate-dependent logic in vehicle code.
+- Godot physics is not guaranteed bit-deterministic across machines; we aim for **same-machine reproducibility** (replays via input recording + state snapshots).
+
+## Validation tests (must pass before M1 is "done")
+- Car at rest on 10° slope stays still with handbrake, no jitter.
+- Straight-line acceleration 0–100 km/h within ±10 % of the reference car's real figure.
+- Steady-state circle test: understeer gradient sign matches drivetrain expectation.
+- Lift-off in a fast corner induces controllable rotation.
+- Handbrake turn works on gravel, is much harder on tarmac.
+
+## Open questions
+- Jolt vs Godot Physics as backend → see [[ADR 001 Engine Choice]].
+- Use a GDExtension (C++/Rust) for the tire/wheel solver if GDScript/C# is too slow for 12 cars at 240 Hz?
+- Mechanical damage in v1 or later?

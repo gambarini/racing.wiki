@@ -1,0 +1,42 @@
+# Core Loop and Race Format
+
+## Moment-to-moment loop (seconds)
+Read the surface ahead → choose line and entry speed → manage weight transfer into the corner → balance throttle/slip on exit → position against nearby cars.
+
+## Race loop (minutes)
+Grid start → first-corner chaos → settle into pack → pick overtakes (and when to take the joker lap) → defend → finish.
+
+## Meta loop (hours)
+Event in a championship → results award points and credits → buy/upgrade cars, unlock classes and venues → next event.
+
+## Race format (v1)
+| Element | Rule |
+|---|---|
+| Field size | 8 cars default (target up to 12, see [[Performance Budgets]]) |
+| Start | Standing start from a staggered grid, launch control optional assist |
+| Laps | 4–6 laps per heat, 6–8 per final |
+| Event | 2 heats → points → grid for the final |
+| Joker lap | Each car must take the longer alternative route exactly once per race. Missing it = time penalty |
+| Track limits | Leaving the track with all 4 wheels and gaining time → warning, then time penalty |
+| Contact | Contact is allowed. Contact that causes a rival to lose a lot of time without self-loss → penalty (see detection below) |
+| Retire | Car can be reset to track (time cost) if stuck or flipped |
+
+### Contact penalty detection (first version)
+- Log every contact: impulse, which car's front hit which car's side/rear, relative speed.
+- If car A hits car B from behind/side with impulse > threshold **and** B loses more than X seconds within 3 s afterwards **and** A gains a position → +N seconds penalty for A.
+- Thresholds are tuning data, not code constants.
+
+## Game modes
+| Mode | Milestone |
+|---|---|
+| Free practice (single car, any track) | M1–M2 |
+| Quick race (vs AI) | M3 |
+| Time trial with ghost | M4 |
+| Career championship | M5 |
+| Timed rally stages | Later / optional |
+| Online multiplayer | Later / optional |
+
+## Open questions
+- Joker lap mandatory on every track, or only some venues?
+- Points system and tie-breaks.
+- Do we want a "rewind" feature? It conflicts with the consequence of mistakes but helps accessibility. Proposal: optional, disabled in career on hard difficulty.

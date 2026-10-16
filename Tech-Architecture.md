@@ -1,0 +1,51 @@
+# Tech Architecture
+
+## Stack
+- **Engine:** Godot 4.x (pin exact version in `project.godot` and README) — see [[ADR 001 Engine Choice]].
+- **Physics backend:** Jolt (to verify: built-in vs addon status in the pinned Godot version).
+- **Language:** GDScript for gameplay/UI; vehicle hot loop in **C#** or **GDExtension (C++/Rust)** if profiling demands — decision at end of M1.
+- **Version control:** Git + Git LFS for binary assets (meshes, textures, audio).
+- **CI:** GitHub Actions — headless Godot import + unit tests + export builds.
+
+## Repository layout (proposed)
+```
+/project            Godot project root (project.godot)
+  /core             autoloads: game state, settings, input, save
+  /vehicle          vehicle sim: wheel, tire, suspension, powertrain, assists
+    /definitions    VehicleDefinition resources per car
+  /surfaces         SurfaceDefinition resources + VFX/SFX
+  /ai               racing line, driver controller, personalities
+  /race             race manager, rules, penalties, timing, grid
+  /tracks           one folder per venue (scenes, splines, surface maps)
+  /camera
+  /audio
+  /ui
+  /debug            telemetry overlay, recorders
+  /tests            GUT/gdUnit tests
+/tools              offline scripts (telemetry analysis, line solver)
+/docs               short in-repo docs; design lives in the Wiki
+```
+
+## Key systems
+| System | Responsibility |
+|---|---|
+| `VehicleBody` | Owns rigid body; orchestrates wheels, powertrain, assists each physics tick |
+| `Wheel` | Contact query, suspension force, wheel spin integration, tire force |
+| `TireModel` | Pure function: (slip, load, surface params) → forces. Unit-tested |
+| `Powertrain` | Engine, clutch, gearbox, diffs |
+| `DriverInput` | Abstraction for player (device) or AI; outputs normalized controls |
+| `RaceManager` | Grid, laps, checkpoints, joker, positions, penalties, results |
+| `TrackData` | Splines (racing line, centre line), sectors, surface map |
+| `Telemetry` | Records channels per tick to ring buffer / CSV |
+| `ReplaySystem` | Input + snapshot recording for replays/ghosts |
+
+## Principles
+- **Data-driven:** cars, surfaces, tracks, AI personalities are Resources. No car-specific code.
+- **Sim separated from presentation:** vehicle sim doesn't know about meshes, audio or particles; presentation reads sim state via signals/properties.
+- **Fixed tick sim, interpolated render.**
+- **Testable physics core:** tire and powertrain math in pure functions with unit tests.
+- **Multiplayer-ready seams:** input abstraction + deterministic tick + state snapshots, even though MP is not v1.
+
+## Open questions
+- C# vs GDExtension for the hot loop (C# export to web/consoles has caveats; PC-first makes C# viable).
+- Test framework: GUT vs gdUnit4.
