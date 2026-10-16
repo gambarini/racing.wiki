@@ -98,6 +98,9 @@ All assists are optional, visible in the HUD when active, and implemented as **f
 - Lift-off in a fast corner induces controllable rotation.
 - Handbrake turn works on gravel, is much harder on tarmac.
 
+## M1 reference car (starting values)
+Mass 1200 kg, wheelbase 2.5 m, track 1.5 m, CoM 0.45 m high and 50-55 % from front, wheel radius 0.32 m, wheel inertia 1.2 kg m^2, spring ~30 kN/m, travel 0.20 m, damper bump ~2.0 / rebound ~3.0 kNs/m. Reference tire: mu_peak 1.1, mu_slide 0.9, peak slip kappa 0.10 / alpha 8 deg. Steering filter default: full lock scaled to 0.35 at 150 km/h. These are test baselines (issues #8-#13), not final tuning.
+
 ## Open questions
 - Jolt vs Godot Physics as backend → see [[ADR 001 Engine Choice]].
 - Use a GDExtension (C++/Rust) for the tire/wheel solver if GDScript/C# is too slow for 12 cars at 240 Hz?
