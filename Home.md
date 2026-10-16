@@ -42,4 +42,4 @@
 - The wiki is the **source of truth for design intent**. Code is the source of truth for behavior.
 - Every page has an **Open questions** section. Resolve a question → move the answer into the body and note it in the page's changelog line.
 - Big technical decisions get an ADR page (`ADR NNN Title`).
-- Work items live in the GitHub [Project roadmap](https://github.com/users/gambarini/projects) and repo [issues](https://github.com/gambarini/racing/issues); wiki pages link to them, not the other way round.
+- Work items live in the GitHub [Project roadmap](https://github.com/users/gambarini/projects/2) and repo [issues](https://github.com/gambarini/racing/issues); wiki pages link to them, not the other way round.

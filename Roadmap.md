@@ -1,6 +1,6 @@
 # Roadmap
 
-Live tracking: **GitHub Project "Racing Roadmap"** (link in the repo README) and repo [milestones](https://github.com/gambarini/racing/milestones). This page explains the *why* of the order.
+Live tracking: **[GitHub Project "Racing Roadmap"](https://github.com/users/gambarini/projects/2)** and repo [milestones](https://github.com/gambarini/racing/milestones). This page explains the *why* of the order.
 
 ## Strategy: find the fun first
 The riskiest, most important thing is **driving feel** (Pillar 1). Nothing else matters if driving a single car on gravel isn't fun. So we build outward from the car:
