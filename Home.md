@@ -34,6 +34,7 @@
 - [[Performance Budgets]]
 - [[ADR 001 Engine Choice]]
 - [[Physics Tuning and Telemetry]]
+- [[Agent Build Pipeline]] — how agents design, build, QA and ship the roadmap
 
 ## Reference
 - [[Glossary]]

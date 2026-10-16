@@ -24,6 +24,7 @@
 - [[Performance Budgets]]
 - [[Physics Tuning and Telemetry]]
 - [[ADR 001 Engine Choice]]
+- [[Agent Build Pipeline]]
 
 **Reference**
 - [[Glossary]]

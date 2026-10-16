@@ -25,5 +25,8 @@ Each milestone ends with a **playable build** and a short playtest.
 
 *Dates assume steady part-time solo development and are for planning only — re-plan at each milestone end.*
 
+## How the roadmap gets built
+Timed multi-agent build sessions — see [[Agent Build Pipeline]].
+
 ## Labels used on issues
-`area:physics`, `area:vehicle`, `area:surfaces`, `area:ai`, `area:race`, `area:track`, `area:camera`, `area:audio`, `area:art`, `area:ui`, `area:input`, `area:tools`, `area:infra`, `area:design`, plus `type:spike`, `type:feature`, `type:task`, `priority:high`.
+`area:physics`, `area:vehicle`, `area:surfaces`, `area:ai`, `area:race`, `area:track`, `area:camera`, `area:audio`, `area:art`, `area:ui`, `area:input`, `area:tools`, `area:infra`, `area:design`, plus `type:spike`, `type:feature`, `type:task`, `priority:high`, `qa:found`, `blocked`, `needs:split`, `area:level`.
