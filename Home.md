@@ -35,6 +35,7 @@
 - [[ADR 001 Engine Choice]]
 - [[Physics Tuning and Telemetry]]
 - [[Agent Build Pipeline]] — how agents design, build, QA and ship the roadmap
+- [[Build Sessions]] — reports from each build session
 
 ## Reference
 - [[Glossary]]

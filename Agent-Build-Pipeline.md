@@ -55,7 +55,7 @@ The Producer checks before each dispatch:
 
 ## Session output
 - Merged PRs and closed issues on the [[Roadmap]] Project
-- A session report comment on the "Build session log" issue: merged, in progress, blocked, QA-found issues, usage spent, cost calibration, recommendations.
+- A session report page in the wiki (`Build-Session-<date>`), linked from [[Build Sessions]]: merged, in progress, blocked, QA-found issues, usage spent, cost calibration, recommendations.
 
 ## Prerequisites
 - Git LFS installed (`brew install git-lfs && git lfs install`) — required for art/level/audio roles.
