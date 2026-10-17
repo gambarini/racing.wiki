@@ -12,7 +12,7 @@
 | Venue | Character | Surfaces | Milestone |
 |---|---|---|---|
 | Test pad "Proving Ground" | Flat area with surface patches, slalom, circle, slope | All | M1 |
-| Quarry | Tight, technical, rocky, elevation | Gravel, hard dirt, tarmac start | M2 |
+| Quarry | Fast, flowing sweepers with elevation, a loose-gravel first corner and a joker detour (ruled #140; was "tight, technical") | Tarmac start, dirt, gravel, short mud | M2 |
 | Farmland | Fast, flowing, muddy low sections | Dirt, mud, grass | M3–M4 |
 | Forest rallycross | Classic RX: tarmac + gravel split | Tarmac, gravel | M4 |
 | Coastal dunes (later) | Sand, water splash | Sand, wet dirt | M5 |
@@ -43,7 +43,11 @@ Each venue ships 2–3 layout variants (reverse, short, long).
   - Lap start, race (#32): standing-start mode. Lap 1 is timed from the start signal (lights out) at the grid, not from gate 0; laps 2+ are gate-0 to gate-0. Gate-0 crossing on lap 1 is still required to validate gate order but does not restart the clock. Jumping the start is a race-manager concern (#32), not the timer's.
   - Code changes needed: speed floor in WrongWayDetector; start-signal mode in LapTimer (tracked in a follow-up issue).
 - **Ghost (#25):** records car transform at 60 Hz plus inputs; playback is non-colliding and deterministic within 0.5 m of the recorded position at lap end.
-- **Quarry layout (#103, [PR #134](https://github.com/gambarini/racing/pull/134), [issue](https://github.com/gambarini/racing/issues/103)):** 700 m x 700 m heightmap (2 m cells) in a quarry bowl, elevation 12-25 m, closed centre line 2133 m with 12 gates, road 13 m nominal, grass off-road. Surfaces by arc length s: tarmac start straight -150..450 m, dirt 450-1000, gravel 1000-1450, dirt/mud 1450-1883, tarmac back to the line. Flat start zone s in [-80, +60] at 16 m. Reviewer-verified check values (`tests/quarry_check.gd`, 4 m probe steps): surface samples tarmac 175 / dirt 229 / gravel 112 / mud 17, min road width 12.0 m. Greybox only: no joker route, props, AI line, off-road variety or benches/cliffs yet. Generated from a control polygon in `project/tracks/quarry/quarry.gd`.
+- **Quarry layout (#103 [PR #134](https://github.com/gambarini/racing/pull/134), redrawn by #104 [PR #139](https://github.com/gambarini/racing/pull/139); character ruled in #140):** 700 m x 700 m heightmap (2 m cells) in a quarry bowl, elevation 12.2-24.8 m, closed centre line **1668 m** with 12 gates, road 10.75 m min (13 m nominal in #103, 18 m at the first corner). Surfaces by arc length s: tarmac to 380, dirt 380-700, gravel 700-1050, dirt 1050-1250, mud 1250-1280, dirt 1280-1338, tarmac 1338-end. Flat start zone s in [-80, +60] at 16 m. Check values (`tests/quarry_check.gd`, 4 m probe steps): tarmac 178 / dirt 146 / gravel 85 / mud 8 samples, start grid slope 0.02 deg.
+  - **Character (ruling #140):** fast and flowing, not tight/technical. The #103 layout (2133 m) could not reach the 55-75 s lap with the M1 car on loose surfaces (loose-surface grip limits corners to about 0.7 mu g), so wide sweepers replaced the S-section. Accepted because the lap target and the corner-with-two-lines / joker targets are met and pillar 1 is served by the grip and elevation variety; technical content is carried by the first corner (s 205-315, 18 m wide, loose gravel inside lane), the crest/compression pair and the surface changes. Farmland (M3-M4) must differentiate on mud, low sections and grass rather than on being fast.
+  - **Measured (M1 reference car, scripted driver, flying lap):** 63.95 s (first lap from grid 65.90 s). Two first-corner lines: tarmac (+4 m outside) 63.950 s vs inside gravel (-4.5 m) 64.025 s, delta 0.075 s, 8.5 m apart at the apex. Joker: detour of the left-hand bend over s 710-985 (303 m vs 275 m, gravel, 10 m wide, entry/rejoin gantries), +2.54 s; gates 5/6 at s=650/1030 bracket it. Crest at s=105 (-0.70 g), compression at s=160-163 (+0.80 g) from the new `vert_g` telemetry column (8-row smoothing); flat start zone 0.00 g.
+  - Greybox only: no rough patches/washboard, props, cliffs/benches or AI line yet. Generated from a control polygon in `project/tracks/quarry/quarry.gd`; reusable drive scene `tracks/quarry/quarry_drive.tscn` for #128/#130/#132.
+  - Risk: scripted-drive numbers (lap, joker delta, line delta) move if car physics change; the check ranges will show it. If playtests find the lap too easy/fast, tighten the first corner or add a braking zone before widening the lap range.
 
 ## Terrain decision (#22)
 **Custom heightmap. Terrain3D is not adopted.** Quarry (#103) builds on `project/tracks/terrain/` (`HeightmapTerrain`, `TerrainSource`).
@@ -54,5 +58,5 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 - Follow-ups for #103: author the heightmap from Blender/Image data (not procedural), add visual LOD/texturing, per-wheel ground query can use the existing downward ray or `height_at` + a slope normal.
 
 ## Open questions
-- ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see "Terrain decision" above.
+- ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see above.
 - Real-world-inspired venues or fully fictional?

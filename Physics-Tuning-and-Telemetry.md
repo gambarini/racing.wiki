@@ -10,6 +10,7 @@ You can't tune what you can't see. Telemetry is built **in M1, before** serious 
 
 ## Recording
 - Ring buffer of all channels at physics rate; dump to CSV on demand (F2) or on lap completion.
+- Trailing `vert_g` column (#104): world-vertical acceleration / g (0 cruising, -1 free fall; negative on crests, positive in compressions). Smooth over about 8 rows (67 ms) before thresholding.
 - `tools/telemetry/` Python notebooks/scripts to plot channels and compare laps (e.g. friction circle plot, slip vs force scatter).
 
 ## Tuning workflow
