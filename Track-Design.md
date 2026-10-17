@@ -38,6 +38,14 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 - **Timing (#24):** checkpoints are ordered gates (min 8 per lap, 3 sectors). A lap counts only when all gates are crossed in order. Wrong-way = velocity dot centre-line tangent < 0 for 2 s. Reset to track puts the car at the last gate, facing the tangent, with 5 s time penalty recorded.
 - **Ghost (#25):** records car transform at 60 Hz plus inputs; playback is non-colliding and deterministic within 0.5 m of the recorded position at lap end.
 
+## Terrain decision (#22)
+**Custom heightmap. Terrain3D is not adopted.** Quarry (#103) builds on `project/tracks/terrain/` (`HeightmapTerrain`, `TerrainSource`).
+- Design: one FORMAT_RF heightmap (1001 x 1001 samples, 1 m cell = 1 km^2) drives `HeightMapShape3D` collision (Jolt), 100 chunk meshes at 2 m step (405k tris), a GDScript bilinear `height_at(x, z)` and a `SurfaceMap` (#19) sampled by world XZ via `surface_at` / `dominant_surface_at`.
+- Measured (Apple M4, Godot 4.6.2, `tests/terrain_check.gd`): headless load+build 113 ms; height query vs source 0.000 m at grid points, 3 mm max off-grid vs the continuous source; physics ray vs `height_at` 2.8 mm max; spheres rest within 1 mm of the surface (limit 5 cm); `height_at` 0.26 us, `surface_at` 1.34 us.
+- Frame cost (`tools/bench/run_bench.sh terrain`, windowed 1080p, 12 bodies resting): render CPU 0.24 ms mean, physics 0.3 ms mean, whole frame held at the 120 Hz display cap (8.3 ms). Terrain-attributable CPU about 0.6 ms, under the 2 ms line. Metal reported no GPU timestamps, so GPU time is only bounded (< 8.3 ms), not measured.
+- Why not Terrain3D: it is a native GDExtension needing per-platform binaries in the repo or CI, the same cost we want to avoid after #117; we could not verify it against the criteria without downloading an external binary, and the custom path already meets every criterion. Revisit only if #103 needs runtime sculpting, clipmap LOD or texture splatting beyond the SurfaceMap.
+- Follow-ups for #103: author the heightmap from Blender/Image data (not procedural), add visual LOD/texturing, per-wheel ground query can use the existing downward ray or `height_at` + a slope normal.
+
 ## Open questions
-- Terrain plugin choice: default custom heightmap, final answer from spike #22.
+- ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see "Terrain decision" below.
 - Real-world-inspired venues or fully fictional?
