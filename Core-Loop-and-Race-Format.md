@@ -42,6 +42,7 @@ Event in a championship → results award points and credits → buy/upgrade car
 - Joker: mandatory on Quarry, once per race, any lap. Missing it: +10 s (estimate; must exceed the measured +2.54 s Quarry joker cost so skipping never pays). Taking it twice: no extra penalty or bonus.
 - All penalties go through one ledger (`add_penalty(car, seconds, reason)`), applied to race result only; lap records stay raw.
 - Race ends when all cars finish or 30 s after the first finisher (estimate); rest are DNF.
+- Implementation (#149, `RaceManager`): grid rows 8 m (shrinks to fit 12 cars in the flat zone), lateral +/-3 m; positions rank by (laps, last gate, distance past gate) with a 0.3 m hysteresis so side-by-side cars do not flicker; result time = race ticks / 120 + ledger penalties (reset-to-track penalties stay in lap records for now).
 - Split into #149 (core manager) and #150 (joker, ledger, results screen).
 
 ## Open questions
