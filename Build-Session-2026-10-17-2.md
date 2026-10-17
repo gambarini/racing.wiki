@@ -33,6 +33,8 @@ Each PR passed QA and tech review before merge, and every PR's CI was green.
 - [#130](https://github.com/gambarini/racing/issues/130) Audio: VehicleAudio scene wiring, eyes-closed test, slip threshold tuning.
 - [#132](https://github.com/gambarini/racing/issues/132) Time trial: scene wiring and a scripted lap with the real Vehicle.
 - [#133](https://github.com/gambarini/racing/issues/133) Terrain: allocation-free `surface_at` for per-tick wheel queries (qa:found).
+- [#135](https://github.com/gambarini/racing/issues/135) Tech debt: non-blocking review nits from #106, #26, #25, #20 (per-tick allocations, wrong-way speed floor, Powertrain.step args, shallow duplicate, ghost tick_hz).
+- [#136](https://github.com/gambarini/racing/issues/136) Design: confirm the wrong-way clear rule and the flying-lap start (builder interpretations without sign-off).
 
 ## Usage
 - **5-hour window:**
@@ -62,5 +64,5 @@ Each PR passed QA and tech review before merge, and every PR's CI was green.
    - The wiring issues [#128](https://github.com/gambarini/racing/issues/128), [#130](https://github.com/gambarini/racing/issues/130) and [#132](https://github.com/gambarini/racing/issues/132) all need a car-in-track scene. One small "Quarry playable scene" task, with Vehicle, VehicleVfx, VehicleAudio and TimeTrial, would unblock all three.
    - [#133](https://github.com/gambarini/racing/issues/133) is small.
 4. **Close or defer #117.** [#116](https://github.com/gambarini/racing/issues/116) met the budget on an idle machine, so the native C++ tick isn't needed now.
-5. **Hot-loop allocation checklist.** Reviewers flagged per-tick allocations in 3 of 8 PRs (#20, #21, #25 nit, #22 nit). Add an "allocation-free physics/process tick" item to the builder checklist.
+5. **Hot-loop allocation checklist.** Unfixed nits are collected in [#135](https://github.com/gambarini/racing/issues/135). Reviewers flagged per-tick allocations in 3 of 8 PRs (#20, #21, #25 nit, #22 nit). Add an "allocation-free physics/process tick" item to the builder checklist.
 6. **Start sessions with more 5-hour headroom.** This one began at 73 %, and about 2 h were lost to cooldown.
