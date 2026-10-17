@@ -40,6 +40,12 @@ Surfaces are Godot `Resource` files (`SurfaceDefinition.tres`) holding physics p
 
 **Ruling (#12, PR #93):** values above are unchanged. Stop-distance ratios vs tarmac (20 m/s, same brake torque) are accepted at gravel 1.2..1.8x and mud 1.5..2.6x; measured 1.29x / 1.58x. Rolling resistance and deformation drag legitimately shorten low-grip stops (a low-grip surface also slows the car by itself), so the ratio is below the pure locked-wheel mu ratio (1.33 / 2.0). Coast-down 20->15 m/s: tarmac ~44 s, gravel ~11 s, mud ~4 s (reference). Body linear/angular damping is 0 on the car: all speed-dependent drag must come from explicit, documented forces (rolling resistance, deformation drag, later aero), never Godot's default damping.
 
+## M2 blending and surface-map convention (design gate for #19)
+- **Surface map:** per track, one or two RGBA8 splat images (4 surface ids per image, max 8 per track), world-aligned over the track bounds (`origin`, `size` metres stored on a `SurfaceMap` resource). Sampled bilinearly at the wheel contact point in XZ; weights are renormalised to sum 1. Where the map has no coverage, fall back to the collider `surface_id` (M1 rule), then tarmac. Map lookup order: map weights override collider metadata only inside map bounds.
+- **Blend rule:** all scalar parameters (peak/slide/slip scales, Crr, deformation k) are weight-averaged linearly: P = sum(w_i P_i). No hard pops: a wheel moving across a boundary changes mu_peak by less than 0.02 per physics tick at 30 m/s with a 0.5 m wide transition.
+- **v1 surface set (ids):** tarmac, tarmac_wet, dirt, gravel, grass, mud, deep_mud. Multipliers (vs dry tarmac, slide scale = table sliding mu / 0.80): tarmac_wet 0.70/0.69/1.0, dirt 0.75/0.81/1.6, grass 0.50/0.50/1.6, deep_mud 0.35/0.375/2.5. Crr: wet 0.014, dirt 0.022, grass 0.030, deep_mud 0.14. Deformation k: dirt 0.00001, grass 0.00001, deep_mud 0.0005. Gravel and mud unchanged.
+- **Telemetry:** each wheel reports its dominant surface id and blended weights.
+
 ## Open questions
 - Should mud cause tires to clog (grip reduced until wheels spin it off)? Fun but complex — candidate for M5.
 - Dynamic weather in v1?

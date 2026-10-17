@@ -32,6 +32,12 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 - Surface painter (splat map bake from terrain materials).
 - Terrain: evaluate Godot terrain plugins (e.g. Terrain3D) vs custom heightmap meshes — decide in M2.
 
+## M2 decisions (design gate for #22-#25)
+- **Terrain default (#22):** custom heightmap is the default. Terrain3D is adopted only if it passes every spike criterion in #22 (headless import in CI, deterministic ground height query usable from physics, surface-map sampling by world XZ, under 2 ms frame cost on the reference budget). Otherwise custom heightmap mesh + HeightMapShape3D.
+- **Quarry greybox targets (#23):** lap 55-75 s for the M1 car, 10-12 m width on main sections, elevation range 12-25 m, start on tarmac, at least 3 surfaces and one corner with two viable lines, joker route 2-3 s slower than the main line (measured by scripted drive), at least 1 crest and 1 compression.
+- **Timing (#24):** checkpoints are ordered gates (min 8 per lap, 3 sectors). A lap counts only when all gates are crossed in order. Wrong-way = velocity dot centre-line tangent < 0 for 2 s. Reset to track puts the car at the last gate, facing the tangent, with 5 s time penalty recorded.
+- **Ghost (#25):** records car transform at 60 Hz plus inputs; playback is non-colliding and deterministic within 0.5 m of the recorded position at lap end.
+
 ## Open questions
-- Terrain plugin choice and how surface maps integrate with it.
+- Terrain plugin choice: default custom heightmap, final answer from spike #22.
 - Real-world-inspired venues or fully fictional?
