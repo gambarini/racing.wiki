@@ -46,6 +46,8 @@ Surfaces are Godot `Resource` files (`SurfaceDefinition.tres`) holding physics p
 - **v1 surface set (ids):** tarmac, tarmac_wet, dirt, gravel, grass, mud, deep_mud. Multipliers (vs dry tarmac, slide scale = table sliding mu / 0.80): tarmac_wet 0.70/0.69/1.0, dirt 0.75/0.81/1.6, grass 0.50/0.50/1.6, deep_mud 0.35/0.375/2.5. Crr: wet 0.014, dirt 0.022, grass 0.030, deep_mud 0.14. Deformation k: dirt 0.00001, grass 0.00001, deep_mud 0.0005. Gravel and mud unchanged.
 - **Telemetry:** each wheel reports its dominant surface id and blended weights.
 
+**Ruling (#102, PR #111):** v1 values above are unchanged. The braking metric is the locked-wheel stop at 20 m/s (same brake torque, flat ground), so it depends on sliding mu plus surface drag. Measured: tarmac 21.8 m, dirt 26.3, gravel 28.0, tarmac_wet 31.3, deep_mud 34.2, mud 34.6, grass 40.1. Accepted ordering: tarmac < dirt < tarmac_wet < each of {deep_mud, mud, grass}, with no order asserted among those three (grass is longest: slippery, and little drag to help). The "deep mud stops shortest of the slow surfaces" expectation is dropped; deep mud's identity is instead drag: unbraked coast-down 20->15 m/s time must order deep_mud < mud < grass < dirt < tarmac_wet < tarmac. Revisit in M3 tuning if grass braking feels worse than mud in playtests.
+
 ## Open questions
 - Should mud cause tires to clog (grip reduced until wheels spin it off)? Fun but complex — candidate for M5.
 - Dynamic weather in v1?
