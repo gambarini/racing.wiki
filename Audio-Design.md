@@ -10,6 +10,13 @@ Audio is the #1 channel for grip information (Pillar 4). Target: players can ide
 ## Tires & surfaces
 Per surface (see [[Surfaces]]): rolling loop (speed-driven), slip loop (slip-driven: squeal on tarmac, scrabble on gravel), impact one-shots, stones hitting the underbody, mud slap.
 
+Rules ([#21](https://github.com/gambarini/racing/issues/21), [PR #129](https://github.com/gambarini/racing/pull/129)):
+- Tyre loops and rumble play only on the player car (`VehicleAudio.is_player`).
+- Loops are created lazily, one per surface the car has actually seen.
+- Surface crossfade stays under 6 dB per 50 ms (measured 5.50 dB).
+- Rumble level on tarmac vs gravel differs by at least 30 %.
+- Slip thresholds are untuned. The eyes-closed surface test and scene wiring are open in [#130](https://github.com/gambarini/racing/issues/130).
+
 ## Chassis
 Suspension bottoming, body rattles on rough surfaces, collisions (scrape vs crunch by impulse), parts loose (with damage).
 

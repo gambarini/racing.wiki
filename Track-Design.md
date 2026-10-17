@@ -37,6 +37,7 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 - **Quarry greybox targets (#23):** lap 55-75 s for the M1 car, 10-12 m width on main sections, elevation range 12-25 m, start on tarmac, at least 3 surfaces and one corner with two viable lines, joker route 2-3 s slower than the main line (measured by scripted drive), at least 1 crest and 1 compression.
 - **Timing (#24):** checkpoints are ordered gates (min 8 per lap, 3 sectors). A lap counts only when all gates are crossed in order. Wrong-way = velocity dot centre-line tangent < 0 for 2 s. Reset to track puts the car at the last gate, facing the tangent, with 5 s time penalty recorded.
 - **Ghost (#25):** records car transform at 60 Hz plus inputs; playback is non-colliding and deterministic within 0.5 m of the recorded position at lap end.
+- **Quarry layout (#103, [PR #134](https://github.com/gambarini/racing/pull/134), [issue](https://github.com/gambarini/racing/issues/103)):** 700 m x 700 m heightmap (2 m cells) in a quarry bowl, elevation 12-25 m, closed centre line 2133 m with 12 gates, road 13 m nominal, grass off-road. Surfaces by arc length s: tarmac start straight -150..450 m, dirt 450-1000, gravel 1000-1450, dirt/mud 1450-1883, tarmac back to the line. Flat start zone s in [-80, +60] at 16 m. Reviewer-verified check values (`tests/quarry_check.gd`, 4 m probe steps): surface samples tarmac 175 / dirt 229 / gravel 112 / mud 17, min road width 12.0 m. Greybox only: no joker route, props, AI line, off-road variety or benches/cliffs yet. Generated from a control polygon in `project/tracks/quarry/quarry.gd`.
 
 ## Terrain decision (#22)
 **Custom heightmap. Terrain3D is not adopted.** Quarry (#103) builds on `project/tracks/terrain/` (`HeightmapTerrain`, `TerrainSource`).
@@ -47,5 +48,5 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 - Follow-ups for #103: author the heightmap from Blender/Image data (not procedural), add visual LOD/texturing, per-wheel ground query can use the existing downward ray or `height_at` + a slope normal.
 
 ## Open questions
-- ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see "Terrain decision" below.
+- ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see "Terrain decision" above.
 - Real-world-inspired venues or fully fictional?
