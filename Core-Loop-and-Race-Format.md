@@ -36,7 +36,15 @@ Event in a championship → results award points and credits → buy/upgrade car
 | Timed rally stages | Later / optional |
 | Online multiplayer | Later / optional |
 
+## M3 rulings (design gate #32)
+- Quick race on Quarry: 4 laps, standing start, countdown 3 x 1.0 s (estimate).
+- Jump start (moving > 0.5 m before GO): +5 s (estimate), ledger reason `jump_start`.
+- Joker: mandatory on Quarry, once per race, any lap. Missing it: +10 s (estimate; must exceed the measured +2.54 s Quarry joker cost so skipping never pays). Taking it twice: no extra penalty or bonus.
+- All penalties go through one ledger (`add_penalty(car, seconds, reason)`), applied to race result only; lap records stay raw.
+- Race ends when all cars finish or 30 s after the first finisher (estimate); rest are DNF.
+- Split into #149 (core manager) and #150 (joker, ledger, results screen).
+
 ## Open questions
-- Joker lap mandatory on every track, or only some venues?
+- Joker lap mandatory on every track, or only some venues? (Quarry: mandatory, ruled in M3.)
 - Points system and tie-breaks.
 - Do we want a "rewind" feature? It conflicts with the consequence of mistakes but helps accessibility. Proposal: optional, disabled in career on hard difficulty.

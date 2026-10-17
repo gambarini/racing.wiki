@@ -28,3 +28,7 @@ Pillar 3: close, physical pack racing. AI cars **drive the same physics model as
 ## Open questions
 - Machine-learned line/speed optimisation later (offline training with our deterministic sim)?
 - How much should AI react to the player specifically (rivalries)?
+
+## M3 design gate notes (#27, #28)
+- Order: #27 (RacingLine resource + solver) -> #28 (AiDriver) -> #29/#30/#31 -> #34. Controller writes only DriverInputState; no grip/power multipliers.
+- Solver: v = sqrt(mu*g/|curvature|) with forward/backward accel and brake passes; targets in estimate until measured against the Quarry scripted-lap 63.95 s.
