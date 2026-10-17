@@ -4,4 +4,5 @@ Reports of timed multi-agent build sessions (`/roadmap-build`), newest first. Ea
 
 | Date | Duration | Merged | Highlights | Report |
 |---|---|---|---|---|
+| 2026-10-17 | 1 h 22 min | 10 PRs | M1 powertrain, physics validation A/B, reverse/neutral, GDScript perf under budget; M2 surface defs + per-wheel blending; [#112](https://github.com/gambarini/racing/issues/112) handbrake blocked | [[Build Session 2026-10-17]] |
 | 2026-10-16 | 1 h 30 min | 23 PRs | M0 done (except [#72](https://github.com/gambarini/racing/issues/72)); M1 vehicle core: suspension, tire model Fx/Fy, wheel spin, steering, surfaces, static friction, telemetry, chase camera, blockout car | [[Build Session 2026-10-16]] |
