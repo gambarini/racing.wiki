@@ -4,6 +4,7 @@ Reports of timed multi-agent build sessions (`/roadmap-build`), newest first. Ea
 
 | Date | Duration | Merged | Highlights | Report |
 |---|---|---|---|---|
+| 2026-10-17 (3) | 8 h (~3.7 h cooldown) | 14 PRs | M2 wrap-up: Quarry joker/crests + car scene with audio, VFX, time trial; alloc-free terrain/wheel lookup. M3 start: racing line solver, AI driver, race manager, joker/penalties/results | [[Build Session 2026-10-17 3]] |
 | 2026-10-17 (2) | 3 h 30 min (2 h cooldown) | 8 PRs | M2: track spline + lap timing, wrong-way/reset, terrain spike (custom heightmap), Quarry terrain, AWD car, surface VFX + tyre audio, time trial ghost | [[Build Session 2026-10-17 2]] |
 | 2026-10-17 | 1 h 22 min | 10 PRs | M1 powertrain, physics validation A/B, reverse/neutral, GDScript perf under budget; M2 surface defs + per-wheel blending; [#112](https://github.com/gambarini/racing/issues/112) handbrake blocked | [[Build Session 2026-10-17]] |
 | 2026-10-16 | 1 h 30 min | 23 PRs | M0 done (except [#72](https://github.com/gambarini/racing/issues/72)); M1 vehicle core: suspension, tire model Fx/Fy, wheel spin, steering, surfaces, static friction, telemetry, chase camera, blockout car | [[Build Session 2026-10-16]] |
