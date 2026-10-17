@@ -23,6 +23,15 @@ Numbers are initial targets; revisit after M1 profiling.
 
 → **Per car per physics tick: 0.125 ms at 120 Hz (2 ticks/frame), 0.0625 ms at 240 Hz (4 ticks/frame)** for 12 cars in the 3.0 ms vehicle budget (corrected from the earlier "about 0.1 ms"; #17 uses 0.10 ms at 120 Hz as its pass line). This is the number that decides GDScript vs C# vs GDExtension.
 
+## Decision: vehicle hot loop language (#17, PR #118)
+Pass line: p99 <= 0.10 ms per car-tick at 120 Hz (12 cars; budget 0.125 ms). Measured on Apple M4, Godot 4.6.2 editor debug build, loaded machine, 12 cars, 1200 ticks:
+- Full GDScript tick: mean 122-157 us, p99 304-369 us per car-tick (2.6-3.2 ms p99 for 12 cars, the whole 3.0 ms budget). **GDScript as-is fails.** Split: tire/wheel ~63 %, probe + suspension ~27 %, powertrain ~10 %.
+- C++ GDExtension of only the 4-wheel numeric core: 36.9 -> 2.0 us (18x), equal to GDScript within 2e-7 relative. Removes only ~34 us, so not sufficient alone. C# not measured (editor is not the .NET build); out unless the project moves to the .NET build.
+- Plan: (1) cheap GDScript fixes, then re-measure (#116); (2) if p99 is still > 0.10 ms, a native C++ GDExtension for the whole per-car tick including a native direct-space ray query (#117, ADR first). Extra cost: a C++ compiler per platform in CI plus a build/ship step (no binaries in git). The raw-interface spike builds in seconds with clang++ (`tools/bench/gdext`).
+- Not measured: release build, quiet machine, whole-tick native port.
+- QA rerun of the benchmark: p99 125 us per car-tick, 37-50 % below the PR's loaded-machine numbers (machine was less loaded). Still above the 100 us line, so the decision holds.
+- Rerun: `tools/bench/run_bench.sh [vehicle|core|all]`.
+
 ## Memory / content
 - Track scene: < 1.5 GB VRAM at high settings.
 - Car LOD0 ≤ 60k tris, opponents use LOD1+ beyond 30 m.

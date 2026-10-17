@@ -108,7 +108,12 @@ Mass 1200 kg, wheelbase 2.5 m, track 1.5 m, CoM 0.45 m high and 50-55 % from fro
 - Steering: max inner-wheel lock 34 deg, Ackermann factor 1.0 (outer 25.6 deg on the reference car). Brake torque at full pedal: 1600 Nm per front wheel, 1000 Nm per rear wheel.
 - Validation targets: 0-100 km/h = 6.5 s +/-10 % (5.85..7.15 s); reference RWD car is a **mild understeerer** on tarmac, 1..4 deg/g; handbrake turn rotates >= 90 deg in 3 s on gravel and at most 0.6x that on tarmac with the same inputs. Lift-off oversteer is judged in the M1 playtest until it can be scripted.
 
+## Validation rulings (#83, #112, #113)
+- The #83 targets stay as written above; the model is tuned, not the gates. Understeer gradient K = linear fit of (steer - L/R) against lateral g over the circle points (8/12/16 m/s on a 30 m radius), gate 1..4 deg/g (target 1.5..3), including the low-g region.
+- **#113 (understeer), done in PR #114:** tuned `com_from_front` 0.525 -> 0.50, anti-roll bars 10000/8000 -> 16000/5000 (front/rear), `load_sensitivity` 0.05 -> 0.075. K went 0.81 -> 1.136 deg/g, monotone, in band but with a thin margin over 1.0 (0.136). `com_from_front` must not go below 0.50 (the 50-55 % range above).
+- **#112 (handbrake), staged plan; PR #114 merges without the gate:** #83 merges with the circle check as a hard gate and the handbrake check informational (prints KNOWN-FAIL #112, exit 0). Gate unchanged: gravel >= 90 deg in 3 s, tarmac <= 0.6x gravel, same inputs. Handbrake torque 500..1000 Nm cannot separate the surfaces (tarmac 153..166 deg) because surface scaling multiplies kappa_peak and alpha_peak equally, so the lateral share of a locked wheel is identical on every surface. Plan: (1) control runs without handbrake; (2) if the entry alone spins tarmac, re-tune the shared script once (steer 0.25..0.6, handbrake window start 0.2..0.5 s, end 0.9..1.5 s, speed 15..20 m/s); (3) only then add `TireParams.locked_lateral_keep` (default 0 = identity, range 0..0.6; per-wheel surface from #19). The gate becomes hard in `run_ci.sh` when #112 closes.
+
 ## Open questions
 - Jolt vs Godot Physics as backend → see [[ADR 001 Engine Choice]].
-- Use a GDExtension (C++/Rust) for the tire/wheel solver if GDScript/C# is too slow for 12 cars at 240 Hz?
+- Hot-loop language (decided in #17, see [[Performance Budgets]]): GDScript as-is fails the 0.10 ms/car-tick p99 line (measured p99 304-369 us loaded, 125 us on the QA rerun). Next: cheap GDScript fixes (#116), then if still over a native C++ GDExtension for the whole per-car tick (#117). C# is out. Still open: whether 240 Hz is reachable.
 - Mechanical damage in v1 or later?
