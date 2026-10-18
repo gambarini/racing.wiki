@@ -32,3 +32,7 @@ Pillar 3: close, physical pack racing. AI cars **drive the same physics model as
 ## M3 design gate notes (#27, #28)
 - Order: #27 (RacingLine resource + solver) -> #28 (AiDriver) -> #29/#30/#31 -> #34. Controller writes only DriverInputState; no grip/power multipliers.
 - Solver: v = sqrt(mu*g/|curvature|) with forward/backward accel and brake passes; targets in estimate until measured against the Quarry scripted-lap 63.95 s.
+
+## M3 design gate notes (#30)
+- `skill_scale` / `speed_scale` are owned by a per-driver `AiPersonality` resource (skill, consistency, aggression, braking_bravery, contact_tolerance, 0..1). Effective skill = difficulty mean + seeded per-driver spread (+-0.03, estimate). Presets Easy/Medium/Hard = 0.50/0.594/0.66 (estimate); capped at the highest value #171 verifies.
+- AI never modifies car parameters; only `DriverInputState`.

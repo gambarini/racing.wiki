@@ -49,3 +49,8 @@ Event in a championship → results award points and credits → buy/upgrade car
 - Joker lap mandatory on every track, or only some venues? (Quarry: mandatory, ruled in M3.)
 - Points system and tie-breaks.
 - Do we want a "rewind" feature? It conflicts with the consequence of mistakes but helps accessibility. Proposal: optional, disabled in career on hard difficulty.
+
+## M3 rulings (design gate #33)
+- Split into #174 (track limits) and #175 (contact log + penalty).
+- Track limits: violation = all 4 wheels off the road; 1st = warning, each further excursion +2.0 s (estimate, reason `track_limits`); excursions debounced 0.5 s (estimate). Partial excursions never count; joker route is legal.
+- Contact penalty v1 thresholds (estimates, in a data resource): impulse >= 400 N*s, victim loses >= 1.5 s within 3 s, attacker gains >= 1 position -> +3.0 s `contact`; max one per attacker/victim pair per 5 s.
