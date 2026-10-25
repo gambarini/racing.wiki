@@ -4,6 +4,7 @@ Reports of timed multi-agent build sessions (`/roadmap-build`), newest first. Ea
 
 | Date | Duration | Merged | Highlights | Report |
 |---|---|---|---|---|
+| 2026-10-25 | 3 h 16 min (no cooldown) | 7 PRs | M3: AI grip-tracking fix (0.70 skill), AI personalities/difficulty, track limits, contact penalties, pack robustness; CI sharded under the 10-min timeout | [[Build Session 2026-10-25]] |
 | 2026-10-18 | 4 h 30 min (no cooldown) | 7 PRs | M3: friction-ellipse racing line, AI tactics (overtake/defend/avoid/joker), headless AI lap test; M2 leftovers: ghost-file isolation, eager SurfaceMap cache; scenario-harness spawn fix | [[Build Session 2026-10-18]] |
 | 2026-10-17 (3) | 8 h (~3.7 h cooldown) | 14 PRs | M2 wrap-up: Quarry joker/crests + car scene with audio, VFX, time trial; alloc-free terrain/wheel lookup. M3 start: racing line solver, AI driver, race manager, joker/penalties/results | [[Build Session 2026-10-17 3]] |
 | 2026-10-17 (2) | 3 h 30 min (2 h cooldown) | 8 PRs | M2: track spline + lap timing, wrong-way/reset, terrain spike (custom heightmap), Quarry terrain, AWD car, surface VFX + tyre audio, time trial ghost | [[Build Session 2026-10-17 2]] |
