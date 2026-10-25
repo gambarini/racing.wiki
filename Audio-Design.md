@@ -31,3 +31,6 @@ Ambient per venue, crowd near spectator zones, other cars' engines (lower-cost L
 ## Open questions
 - Record real cars vs licensed libraries vs synthesis?
 - Co-driver/spotter voice ("car left!") useful in pack racing — later?
+
+## Rulings from builder-interpretation reviews (#164)
+- **Surface audio (#130):** the dominant surface is the one with the loudest roll loop. Grass is sampled 8 m off-road. The crossfade gate ignores levels <= -40 dB (inaudible). Lap comparison runs with and without `VehicleAudio` (audio must not change physics). Slip onset/full are tuned per surface from lap telemetry; grass is hold-only (no slip layer). Human eyes-closed check remains non-blocking, tracked as a human-check issue.

@@ -60,3 +60,9 @@ Each venue ships 2–3 layout variants (reverse, short, long).
 ## Open questions
 - ~~Terrain plugin choice~~ **Decided (#22): custom heightmap**, see above.
 - Real-world-inspired venues or fully fictional?
+
+## Rulings from builder-interpretation reviews (#164, #183)
+- **Quarry (#104):** 1668 m layout confirmed; `quarry_check` minimum length 1500 m (lower bound only guards against a regression to a stub). Lap and joker deltas are measured on the flying lap (lap 2), not the grid lap. Two first-corner lines via the 18 m wide first corner confirmed. `vert_g` is an official telemetry column.
+- **Standing-start timing (#141):** confirmed. After `start_standing()` the first gate-0 crossing is consumed silently (validates gate order only); lap 1 runs from the start signal to the next gate-0 crossing. `min_speed` 3.0 m/s stays `(estimate)`.
+- **Ghost (#132, #153):** an invalid lap (reset penalty) and a slower lap never replace the best ghost; a lap with a joker counts as normal. The final pose is appended so ghost-vs-car at finish is 0 by construction; therefore the real ghost test is the negative control (1 m offset and 24-tick shift must fail) applied to logged ghost samples in the shared assertion, and ghost-vs-car is asserted on lap 2 only (lap 1 starts from a standing grid). The scene writes `user://ghost_best.dat` by default.
+- **Test-only tracks (#34):** Proving Ground is a test-only 30 m tarmac circle, never shipped as a venue. Off-track for Quarry = a grounded wheel on grass; for Proving Ground = more than 4 m from the centre line.

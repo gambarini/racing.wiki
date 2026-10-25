@@ -121,3 +121,7 @@ Mass 1200 kg, wheelbase 2.5 m, track 1.5 m, CoM 0.45 m high and 50-55 % from fro
 - Hot-loop language (decided in #17, see [[Performance Budgets]]): GDScript as-is fails the 0.10 ms/car-tick p99 line (measured p99 304-369 us loaded, 125 us on the QA rerun). Next: cheap GDScript fixes (#116), then if still over a native C++ GDExtension for the whole per-car tick (#117). C# is out. Still open: whether 240 Hz is reachable.
 - Handbrake tap thresholds are estimates until measured (#112).
 - Mechanical damage in v1 or later?
+
+## Rulings from builder-interpretation reviews (#164, #183)
+- **AWD `step()` misuse (#148):** push_error once, then fall back to the AWD split with front speeds = rear speeds. The test silences the error for the CI scan. This is a programmer-error guard, not a gameplay path.
+- **Test conventions (#168):** ride height = body origin on the ground (checked at y = 0 on flat ground). Powertrain sync: gear 3, clutch locked, rpm = driveline rpm, only when `initial_speed > 0`.

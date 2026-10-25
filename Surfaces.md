@@ -53,3 +53,7 @@ Surfaces are Godot `Resource` files (`SurfaceDefinition.tres`) holding physics p
 ## Open questions
 - Should mud cause tires to clog (grip reduced until wheels spin it off)? Fun but complex — candidate for M5.
 - Dynamic weather in v1?
+
+## Rulings from builder-interpretation reviews (#164, #183)
+- **Tarmac particles / marks (#128):** tarmac emits only on slip: rolling emission ~0 (0.05, bound 0.25) and full emission on lock-up (replaces ">= 2 wheels while rolling"). Particle counts read via `live_particle_estimate()`. Dirt vs mud screenshot crop-mean margin 8.6/255 vs threshold 8 is accepted as an `(estimate)`; the human screenshot review stays non-blocking.
+- **Surface weight cache (#159):** "first physics tick <= 2x median" is gated as the cost of the first surface query after load (frame wall time is too noisy). In-place image edits still require `invalidate_cache()`. `Wheel.surface_weights` stays as a Dictionary view for tests.

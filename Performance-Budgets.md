@@ -42,3 +42,8 @@ Pass line: p99 <= 0.10 ms per car-tick at 120 Hz (12 cars; budget 0.125 ms). Mea
 ## Measurement
 - Built-in Godot profiler + custom timers around vehicle tick.
 - "Stress race": 12 AI cars, worst-case venue, automated 3-lap run reporting avg/p99 frame times — add to CI once stable.
+
+## Rulings from builder-interpretation reviews (#164, #183)
+- **Allocation stability (#135, #158):** "0 net allocations" = 0 object-count delta + static memory growth < 64 KiB over 600 ticks + the Dictionary hot path removed (grep). `set_car` shallow-dup fixed at the caller (`duplicate(true)`). Telemetry golden 1e-5 = the existing surface_blend/telemetry checks stay unchanged (no golden file exists, none required).
+- **Image cache (#133):** the "<= 60 % cost" target was an estimate and is unreachable in GDScript; measured ratio ~0.70, gated at 0.85. Size validation via returned Error plus silent `validate_image()`; duplicate ids occupy one slot each.
+- **Frame hitch (#159):** see Surfaces rulings.

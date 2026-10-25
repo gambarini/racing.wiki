@@ -54,3 +54,8 @@ Event in a championship → results award points and credits → buy/upgrade car
 - Split into #174 (track limits) and #175 (contact log + penalty).
 - Track limits: violation = all 4 wheels off the road; 1st = warning, each further excursion +2.0 s (estimate, reason `track_limits`); excursions debounced 0.5 s (estimate). Partial excursions never count; joker route is legal.
 - Contact penalty v1 thresholds (estimates, in a data resource): impulse >= 400 N*s, victim loses >= 1.5 s within 3 s, attacker gains >= 1 position -> +3.0 s `contact`; max one per attacker/victim pair per 5 s.
+
+## Rulings from builder-interpretation reviews (#164, #183)
+- **Grid / ranking (#149):** grid spacing = min(8, 77/n) m rows, lateral +-3 m confirmed. Ranking hysteresis 0.3 m and 1 cm quantisation confirmed (determinism). Jump start = tangent displacement from the first countdown tick, measured along the track tangent.
+- **Finish time (#149, #150):** finish_time = ticks/120 + ledger penalties. Reset-to-track penalties are mirrored into the ledger with reason `reset` (supersedes the "stay in lap records for now" note above, so they are counted exactly once). Best lap = raw lap, -1 when none.
+- **Joker (#150):** only counts while the race timer runs; `joker_lap` = first use. The missed-joker +10 s applies only to finishers on tracks where the joker is required. `race_manager_check` runs with `joker_required=false`.
