@@ -125,3 +125,18 @@ Mass 1200 kg, wheelbase 2.5 m, track 1.5 m, CoM 0.45 m high and 50-55 % from fro
 ## Rulings from builder-interpretation reviews (#164, #183)
 - **AWD `step()` misuse (#148):** push_error once, then fall back to the AWD split with front speeds = rear speeds. The test silences the error for the CI scan. This is a programmer-error guard, not a gameplay path.
 - **Test conventions (#168):** ride height = body origin on the ground (checked at y = 0 on flat ground). Powertrain sync: gear 3, clutch locked, rpm = driveline rpm, only when `initial_speed > 0`.
+
+## Zero-steer behaviour (issue #215, playtest #18 "the car turns by itself")
+
+Verdict: **no defect found** in the input path or the sim. Guard: `project/tests/self_steer_check.gd` plus two GUT cases in `test_steering_filter.gd`.
+
+| Scenario (steer input 0) | Result |
+|---|---|
+| Flat tarmac and flat gravel, 30/60/100 km/h, throttle on 2.5 s then off 2.5 s | max yaw rate 0.000 deg/s, max front steer 0.000 deg (limits 1.0 / 0.1) |
+| Keyboard, full steer held 1 s then released, via `DriverInput` + `SteeringFilter` | steer back below 0.5 deg after 0.158 s (0 km/h), 0.158 s (30), 0.150 s (100); exactly 0 afterwards |
+| Gamepad stick at or below 0.15, or returning to centre | exactly 0 steer, no latched residue (also a worn stick resting at 0.08) |
+| Quarry road probes at 40 and 80 km/h, every 40 m of s, 1 s each, car placed on the centre line | steer angle 0.0000 deg on all 82 probes; 5 of 82 exceed 2 deg/s peak yaw |
+
+Quarry probes above 2 deg/s (peak over 1 s; mean yaw in brackets): s=500 dirt 40 km/h 2.96 (0.27); s=700 gravel 40 km/h 2.25 (-0.16), the gravel zone start; s=1140 dirt 40 km/h 2.93 (-0.71) and 80 km/h 4.08 (1.26), the steepest probed slope (4.9 deg); s=1220 dirt 40 km/h 2.19 (0.06). Mean yaw is at most 1.3 deg/s everywhere, so these are bounce and camber yaw on rough dirt and gravel, not a steady pull and not steering. Attribution is by correlation (slope, surface, zone edge); the causes were not isolated one by one.
+
+What this means for the playtest: the wheels never turn without input, so the felt "turning by itself" is most likely the Quarry's slope and surface yaw (small, above) and camera swing (#216). If it recurs, report device, speed and place; compare steer and yaw in the F1/F2 telemetry.
