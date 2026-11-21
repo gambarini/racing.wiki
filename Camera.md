@@ -24,3 +24,7 @@ Near: 6.0 m behind (5.0 near profile), 2.2 m up (1.8), look height 1.2 m; critic
 
 ## Open questions
 - Should the camera tilt with car roll (immersive) or stay level (readable)? Make it a setting, default slight tilt.
+
+## Rulings from builder-interpretation review (#222, session 2026-11-21 (2))
+- **Chase-cam yaw-rate cap (#216, PR #220):** the 220 deg/s cap applies **always**, not only above a car yaw rate of 60 deg/s. Confirmed: it is a readability cap, simpler and has no discontinuity at the 60 deg/s threshold. Realign within 10 deg, 0.38 s after spin end, stays as built.
+- **"Controls reversed" proxy (#216):** the proxy (nose-to-camera angle beyond 90 deg after spin end) measured on a scripted Node3D spin is accepted for the camera logic only. It does **not** show the player feel on the physics car. Ruling: re-check on the physics car with a spin made under braking now that #223 has landed (nose-to-camera angle beyond 90 deg lasting no more than 0.5 s (estimate) after spin end). The owner's front/back cue verdict (better after the spin) stands; the inverted-feel verdict waits for that re-check. Tracked in a follow-up issue.
