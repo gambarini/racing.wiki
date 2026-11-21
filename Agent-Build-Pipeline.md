@@ -62,3 +62,8 @@ The Producer checks before each dispatch:
 - Godot (`/Applications/Godot.app`) and Blender (`/opt/homebrew/bin/blender`) — paths in config.
 - `gh` authenticated with `repo` and `project` scopes.
 - Start build sessions from a **fresh** main session for maximum orchestrator context.
+
+## Confirmed builder interpretations: CI time budgets (#198, PR #208, #212)
+- **Timing retry:** timing gates (`TIMING_STEPS`) retry once on first failure **everywhere**, including inside CI shards and on GitHub CI. The absolute 50 us gate is NOT loosened; retry is the chosen mechanism. `terrain_alloc_check` (relative-ratio gate that flaked at machine load ~9) is a member of `TIMING_STEPS`. Any new load-sensitive timing check must be added to `TIMING_STEPS`.
+- **Budgets:** per-check budgets in `run_ci.sh` (`BUDGET_TABLE`, `BUDGET_DEFAULT` 45 s, `quarry_*` 70 s) are set from current GitHub runner step times at >= 1.6x, not from the stale Oct-26 numbers. Re-derive them from the latest green GitHub run when runner times drift or a check is added; do not copy local-machine times. Total ceiling 480 s (`CI_TOTAL_CEILING`), lock-wait excluded.
+- Known nits: `ai_personality` / `ai_tactics` budgets are loose; no per-step timeout; retries are not shown in the final table.
