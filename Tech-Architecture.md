@@ -57,3 +57,7 @@
 
 ## Open questions
 - C# vs GDExtension for the hot loop (C# export to web/consoles has caveats; PC-first makes C# viable).
+
+## Confirmed CI interpretations (#197, #205)
+- **CI headroom (#194):** `run_ci.sh` under `CI=1` runs the suites as 3 parallel shard processes; the workflow timeout stays at 10 min and is **not** raised. New checks must fit the budget (budget owned by #198); a check that adds > 60 s needs a justification (estimate).
+- **Determinism (#179):** two-pass in-process compare (own physics space per run) is the determinism gate; production restarts share the root space for v1 (see AI Opponents).
